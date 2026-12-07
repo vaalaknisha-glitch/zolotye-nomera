@@ -141,7 +141,7 @@ async function share(u: U, b: any) {
   const url = `${SB}/storage/v1/object/public/shares/${name}?v=${Date.now() % 100000}`;
   const st = await state(u);
   const link = `https://t.me/${BOT}?startapp=r${st.ref_code}`;
-  const caption = `Мой номер в «Золотых номерах»: ${RN[rows[0].r] || ''}, оценка ${Number(rows[0].v).toLocaleString('ru-RU')} ₽. Сможешь круче?\nПо ссылке +5 000 монет после первой крутки.`;
+  const caption = `Мой номер в «Золотых номерах»: ${RN[rows[0].r] || ''}, оценка ${Number(rows[0].v).toLocaleString('ru-RU')} монет. Сможешь круче?\nПо ссылке +5 000 монет после первой крутки.`;
   const markup = { inline_keyboard: [[{ text: 'Крутить свой номер', url: link }]] };
   await rpc('zn_act', { p_tg: u.id, p_op: 'shared', p_arg: null });
   const r = await tg('savePreparedInlineMessage', { user_id: u.id, result: { type: 'photo', id: `s${id}`, photo_url: url, thumbnail_url: url, caption, reply_markup: markup },
