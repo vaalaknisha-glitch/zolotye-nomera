@@ -529,7 +529,7 @@ function showResult(x){
     (why.length?why.map(function(w){return '<div class="m"><span>'+esc(w[0])+'</span><b>×'+w[1]+'</b></div>'}).join(''):'<div><span>Особенностей нет</span><b>×1</b></div>')+
     '<div class="f"><span>Итог<small>'+money(base)+(why.length?' × '+why.map(function(w){return w[1]}).join(' × '):'')+'</small></span><b>'+money(x.v)+' ₽</b></div></div>';
   $('acts').classList.add('on');$('real').classList.add('on');
-  $('sell').innerHTML='Продать за '+COINI+money(Math.round(x.v*SELL_RATE));
+  $('sell').innerHTML='Продать '+COINI+money(Math.round(x.v*SELL_RATE));
   if(x.r>=4){$('screen').classList.remove('flash');void $('screen').offsetWidth;$('screen').classList.add('flash')}
 }
 var busy=false;
