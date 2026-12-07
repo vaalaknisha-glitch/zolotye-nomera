@@ -302,7 +302,8 @@ ul.rules{color:var(--dim);font-size:12px}
   <div class="view" id="v-hist"><div class="scroll">
     <h2>История номеров</h2>
     <div class="stats"><div class="stat"><small>Коллекция (топ-10)</small><b id="sTotal">0</b></div><div class="stat"><small>Всего выпало</small><b id="sCount">0</b></div><div class="stat"><small>Продано номеров</small><b id="sSold">0</b></div><div class="stat"><small>Получено с продаж</small><b id="sGain">0</b></div></div>
-    <p class="note" style="margin:-4px 0 10px">Ненужный номер можно продать за 10% его оценки. Монеты пойдут на крутки и кейсы.</p>
+    <p class="note" style="margin:-4px 0 10px">Нажми на номер, чтобы открыть его на телефоне и похвастаться. Ненужный можно продать за 10% оценки.</p>
+    <button class="ghost" id="bulk" style="margin:0 0 10px;display:none"></button>
     <div class="seg"><button class="on" data-s="new">Новые</button><button data-s="val">Дорогие</button></div>
     <div id="histlist"></div>
   </div></div>
@@ -333,7 +334,7 @@ ul.rules{color:var(--dim);font-size:12px}
   </div>
 </div>
 <div class="toast" id="toast"></div>
-<div class="modal" id="modal"><div class="sheet"><div id="mtext"></div><button class="spin" id="mok">Понятно</button></div></div>
+<div class="modal" id="modal"><div class="sheet"><div id="mtext"></div><button class="spin" id="mok">Понятно</button><button class="ghost" id="mno" style="display:none;margin-top:8px">Отмена</button></div></div>
 
 <script>
 (function(){
@@ -458,7 +459,8 @@ function clock(){var d=new Date();$('clock').textContent=('0'+d.getHours()).slic
 clock();setInterval(clock,20000);
 $('ava').textContent=uname[0].toUpperCase();$('uname').textContent=uname;
 function toast(h){var t=$('toast');t.innerHTML=h;t.classList.add('show');clearTimeout(toast.t);toast.t=setTimeout(function(){t.classList.remove('show')},2600)}
-function modal(h,btn,cb){$('mtext').innerHTML=h;$('mok').textContent=btn||'Понятно';modal.cb=cb||null;$('modal').classList.add('show')}
+function modal(h,btn,cb){$('mtext').innerHTML=h;$('mok').textContent=btn||'Понятно';modal.cb=cb||null;$('mno').style.display=cb?'block':'none';$('modal').classList.add('show')}
+$('mno').onclick=function(){modal.cb=null;closeModal()};
 function closeModal(){$('modal').classList.remove('show')}
 $('mok').onclick=function(){var cb=modal.cb;modal.cb=null;closeModal();cb&&cb()};
 $('modal').onclick=function(e){if(e.target===this){modal.cb=null;closeModal()}};
@@ -598,12 +600,14 @@ var DEMO={
       t=pickR(ODDS[table]);if(table==='base'){if(s.pity+1>=PITY&&t<4)t=4;s.pity=t>=4?0:s.pity+1}}
     s.spins++;var x=rollR(t);var num={id:s.seq++,n:x.n,v:x.v,r:x.r,why:x.why,src:cs||src,t:Math.floor(Date.now()/1000)};
     s.hist.unshift(num);if(s.hist.length>300)s.hist.length=300;this.save();return{state:this.view().state,num:num,first:first}},
+  bulk:function(){var s=this.s,c=0,g=0;s.hist=s.hist.filter(function(h){if(h.r<=2){c++;g+=Math.round(h.v*SELL_RATE);return false}return true});
+    if(!c)return{error:'nothing'};s.coins+=g;s.sold_count+=c;s.sold_coins+=g;this.save();var v=this.view();return{state:v.state,hist:v.hist,top:v.top,count:c,gain:g}},
   sell:function(id){var s=this.s,i=s.hist.findIndex(function(h){return h.id===id});if(i<0)return{error:'not_found'};
     var g=Math.round(s.hist[i].v*SELL_RATE);s.hist.splice(i,1);s.coins+=g;s.sold_count++;s.sold_coins+=g;this.save();return{state:this.view().state,gain:g}}
 };
 function call(op,args){
   if(ONLINE)return server(op,args);
-  var r=op==='state'?DEMO.view():op==='spin'?DEMO.spin(args.src,args.case):op==='sell'?DEMO.sell(args.id):{error:'demo'};
+  var r=op==='state'?DEMO.view():op==='spin'?DEMO.spin(args.src,args.case):op==='sell'?DEMO.sell(args.id):op==='sell_bulk'?DEMO.bulk():{error:'demo'};
   return r.error?Promise.reject(Object.assign(new Error(r.error),{code:r.error})):Promise.resolve(r);
 }
 function apply(r){
@@ -673,6 +677,10 @@ $('spin').onclick=function(){
   if(st.energy>0)return doSpin('energy');
   if(st.coins>=SPIN_COST)return doSpin('coins');
 };
+function sellAsk(h,go,cancel){
+  if(!h||h.r<3)return go();
+  modal('<p><b>Продать '+RN[h.r].toLowerCase()+' номер?</b></p><p>'+plus7()+' '+fmtN(h.n)+' · оценка '+money(h.v)+' ₽</p><p>Получишь '+COINI+'<b>'+money(Math.round(h.v*SELL_RATE))+'</b> монет. Вернуть номер будет нельзя.</p>','Да, продать',go);
+}
 function sellNum(id,after){
   if(busy)return;busy=true;
   call('sell',{id:id}).then(function(r){
@@ -683,7 +691,7 @@ function sellNum(id,after){
     busy=false;after&&after();
   }).catch(function(e){busy=false;toast(errMsg(e));refresh()});
 }
-$('sell').onclick=function(){if(current)sellNum(current.id)};
+$('sell').onclick=function(){if(current){var c=current;sellAsk(c,function(){sellNum(c.id)})}};
 $('real').onclick=function(){track('want_real',{rarity:current&&current.r});modal('<p><b>Записали!</b></p><p>Скоро здесь можно будет подобрать похожий настоящий номер у оператора. Сообщим в боте.</p>')};
 
 /* ---------- монеты за Stars ---------- */
@@ -941,12 +949,33 @@ document.querySelector('#v-hist .seg').onclick=function(e){var b=e.target.closes
 function renderHist(){
   $('sTotal').textContent=money(st.total||0)+' ₽';$('sCount').textContent=money(st.spins);
   $('sSold').textContent=money(st.sold_count||0);$('sGain').innerHTML=COINI+money(st.sold_coins||0);
+  var cheap=hist.filter(function(h){return h.r<=2}),cg=cheap.reduce(function(a,h){return a+Math.round(h.v*SELL_RATE)},0);
+  $('bulk').style.display=cheap.length?'block':'none';
+  $('bulk').innerHTML='Продать все <span class="c1">обычные</span> и <span class="c2">необычные</span> · '+cheap.length+' шт · '+COINI+money(cg);
   var list=(histSort==='val'?histTop:hist).slice(0,100);
   $('histlist').innerHTML=list.length?list.map(function(h){
-    return '<div class="row"><div class="m"><div class="n">'+plus7()+' '+fmtN(h.n)+'</div><small class="c'+h.r+'" style="display:inline">'+RN[h.r]+'</small> <small class="vv">· '+money(h.v)+' ₽</small></div>'+
+    return '<div class="row tap" data-open="'+h.id+'"><div class="m"><div class="n">'+plus7()+' '+fmtN(h.n)+'</div><small class="c'+h.r+'" style="display:inline">'+RN[h.r]+'</small> <small class="vv">· '+money(h.v)+' ₽</small></div>'+
       '<button class="s" data-id="'+h.id+'"><span>Продать</span><b>'+COINI+money(Math.round(h.v*SELL_RATE))+'</b></button></div>'}).join(''):'<div class="empty">Пока пусто. Крути первый номер!</div>';
 }
-$('histlist').onclick=function(e){var b=e.target.closest('.s');if(!b)return;b.disabled=true;sellNum(+b.dataset.id,renderHist)};
+$('histlist').onclick=function(e){
+  var b=e.target.closest('.s');if(b){var id=+b.dataset.id,h=hist.concat(histTop).filter(function(x){return x.id===id})[0];
+    sellAsk(h,function(){b.disabled=true;sellNum(id,renderHist)});return}
+  var r=e.target.closest('[data-open]');if(!r||busy)return;
+  var id=+r.dataset.open,h=hist.concat(histTop).filter(function(x){return x.id===id})[0];if(!h)return;
+  current=h;buildStatic(h.n);showResult(h);$('lbl').textContent='Номер из истории';haptic('tick');go('main');
+};
+
+$('bulk').onclick=function(){
+  var cheap=hist.filter(function(h){return h.r<=2});if(!cheap.length||busy)return;
+  modal('<p><b>Продать все обычные и необычные номера?</b></p><p>'+cheap.length+' шт. примерно на '+COINI+'<b>'+money(cheap.reduce(function(a,h){return a+Math.round(h.v*SELL_RATE)},0))+'</b> монет. «Редкие» и выше останутся.</p>','Продать все',function(){
+    busy=true;var b=$('bulk');b.disabled=true;
+    call('sell_bulk').then(function(r){
+      apply(r);SND.sell();haptic('success');busy=false;b.disabled=false;
+      if(current&&current.r<=2){current=null;$('acts').classList.remove('on')}
+      toast('Продано '+r.count+' шт. за <b>'+money(r.gain)+'</b> '+pl(r.gain,'монету','монеты','монет'));track('sell_bulk',{n:r.count});renderHist();
+    }).catch(function(e){busy=false;b.disabled=false;toast(errMsg(e));refresh().then(renderHist)});
+  });
+};
 
 /* ---------- рейтинг ---------- */
 var topMode='total',GO='<svg class="go" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m9 6 6 6-6 6"/></svg>';
@@ -993,7 +1022,7 @@ $('tabs').onclick=function(e){var b=e.target.closest('button');if(b)go(b.dataset
 
 /* ---------- старт ---------- */
 /* Telegram кеширует страницу: если на сайте новая сборка, перезагружаемся на неё (один раз) */
-var BUILD='2026-12-07c';
+var BUILD='2026-12-07e';
 fetch('version.txt?'+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.text():''}).then(function(v){v=(v||'').trim();
   if(v&&v!==BUILD&&location.search.indexOf('v='+v)<0)location.replace(location.pathname+'?v='+encodeURIComponent(v)+location.hash)}).catch(function(){});
 function refresh(){return call('state').then(function(r){apply(r);return r})}

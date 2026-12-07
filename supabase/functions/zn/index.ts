@@ -178,6 +178,12 @@ async function api(req: Request) {
     if (r.error) return json(r, 409);
     return json({ gain: r.gain, state: await state(u) });
   }
+  if (op === 'sell_bulk') {
+    const r = await rpc('zn_sell_bulk', { p_tg: u.id, p_maxr: 2 });
+    if (r.error) return json(r, 409);
+    const [st, hist, top] = await Promise.all([state(u), rpc('zn_hist', { p_tg: u.id }), rpc('zn_hist_top', { p_tg: u.id })]);
+    return json({ count: r.count, gain: r.gain, state: st, hist, top });
+  }
   if (op === 'social') {
     await state(u);
     const [soc, contest] = await Promise.all([rpc('zn_social', { p_tg: u.id }), rpc('zn_contest', { p_who: String(u.id) })]);
