@@ -324,8 +324,8 @@ do $$ declare f text; begin
   end loop; end $$;
 revoke all on function public.zn_top(text,text) from public;
 revoke all on function public.zn_contest(text) from public;
-grant execute on function public.zn_top(text,text) to anon, authenticated;
-grant execute on function public.zn_contest(text) to anon, authenticated;
+grant execute on function public.zn_top(text,text) to anon, authenticated, service_role;
+grant execute on function public.zn_contest(text) to anon, authenticated, service_role;
 
 -- Модерация роликов (выполнять вручную):
 --   select id, tg, url, status, created_at from zn_videos where status='new' order by id;

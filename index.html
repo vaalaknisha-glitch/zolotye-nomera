@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src https://lokrgzsjmexsvesjfjud.supabase.co; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://lokrgzsjmexsvesjfjud.supabase.co; base-uri 'none'; form-action 'none'">
 <title>Золотые номера</title>
 <script src="telegram-web-app.js"></script>
 <style>
@@ -768,6 +768,7 @@ function loadSocial(force){
   if(!force&&soc&&Date.now()-socAt<15000)return Promise.resolve(soc);
   return server('social').then(function(r){soc=r.social;contest=r.contest||[];socAt=Date.now();renderBadges();return soc});
 }
+function socFail(box,e){$(box).innerHTML='<div class="card"><h3>Не загрузилось</h3><p>'+errMsg(e)+'</p><button class="btn w" style="margin-top:10px" onclick="location.reload()">Обновить</button></div>'}
 function offline(box){$(box).innerHTML='<div class="card"><h3>Только в Telegram</h3><p>Задания, друзья и конкурс роликов работают, когда игра открыта через бота @'+BOT+'. Здесь демо без сохранения.</p></div>'}
 function act(op,arg,btn){
   if(btn)btn.disabled=true;
@@ -983,13 +984,17 @@ function go(v){
   document.querySelectorAll('.view').forEach(function(x){x.classList.toggle('on',x.id==='v-'+v)});
   document.querySelectorAll('#tabs button').forEach(function(x){x.classList.toggle('on',x.dataset.v===v)});
   if(v==='cases')renderCases();if(v==='hist')renderHist();if(v==='top')loadTop();
-  if(v==='tasks'){renderTasks();loadSocial(true).then(function(){renderTasks()},function(e){toast(errMsg(e))})}
-  if(v==='friends'){renderFriends();loadSocial(true).then(function(){renderFriends()},function(e){toast(errMsg(e))})}
+  if(v==='tasks'){renderTasks();loadSocial(true).then(function(){renderTasks()},function(e){socFail('tasksbox',e)})}
+  if(v==='friends'){renderFriends();loadSocial(true).then(function(){renderFriends()},function(e){socFail('frbox',e)})}
   track('tab',{v:v});
 }
 $('tabs').onclick=function(e){var b=e.target.closest('button');if(b)go(b.dataset.v)};
 
 /* ---------- старт ---------- */
+/* Telegram кеширует страницу: если на сайте новая сборка, перезагружаемся на неё (один раз) */
+var BUILD='2026-12-07b';
+fetch('version.txt?'+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.text():''}).then(function(v){v=(v||'').trim();
+  if(v&&v!==BUILD&&location.search.indexOf('v='+v)<0)location.replace(location.pathname+'?v='+encodeURIComponent(v)+location.hash)}).catch(function(){});
 function refresh(){return call('state').then(function(r){apply(r);return r})}
 buildStatic(null);renderTop();
 var demoBonus=ONLINE?false:DEMO.init();
