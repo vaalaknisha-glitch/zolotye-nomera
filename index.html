@@ -76,7 +76,7 @@ h2{font-size:18px;margin:6px 0 10px}
 .calc .f b{color:var(--gold2)}.calc .f small{display:block;font-weight:600;color:var(--dim);font-size:.9em}
 .chip{font-size:3.3cqw;font-weight:700;background:#ffffff12;border:1px solid #ffffff1c;border-radius:99px;padding:1cqw 2.6cqw;color:#dfe5f2}
 .chip b{color:var(--gold2)}
-.acts{position:relative;display:flex;gap:2.4cqw;padding:0 4.5cqw 3.4cqw;opacity:0;pointer-events:none;transition:.3s}
+.acts{position:relative;display:flex;gap:2.4cqw;padding:0 4.5cqw 2.4cqw;opacity:0;pointer-events:none;transition:.3s}
 .acts.on{opacity:1;pointer-events:auto}
 .acts button{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;border-radius:99px;padding:max(7px,3cqw) 1cqw;font-size:max(11px,4cqw);font-weight:700;background:#ffffff14;border:1px solid #ffffff22}
 .acts .sell{color:var(--gold2)}
@@ -84,11 +84,18 @@ h2{font-size:18px;margin:6px 0 10px}
 .real{position:relative;font-size:max(11px,3.6cqw);color:var(--dim);text-decoration:underline;margin:0 auto 2.6cqw;opacity:0;pointer-events:none}
 .real.on{opacity:1;pointer-events:auto}
 
+/* кнопка */
+.screen .cta{position:relative;padding:0 4.5cqw 2cqw}
+.screen .spin{height:max(40px,12.5cqw);border-radius:99px;font-size:max(15px,5.4cqw);box-shadow:0 1.5cqw 5cqw #f3c14b45, inset 0 1px 0 #fff8}
+.screen .spin small{font-size:max(11px,3.8cqw)}
+.screen .pity{font-size:max(10px,3.3cqw);margin-top:1.6cqw;height:auto;min-height:1.2em}
+.screen .home{margin-top:.6cqw}
 @container (max-height:470px){
   .phone{aspect-ratio:9/14.5;width:min(94cqw,62cqh)}
-  .sim{width:18cqw;margin-bottom:2cqw}.lbl{display:none}.calc div{padding:.4cqw 0}
+  .sim,.lbl,.app{display:none}.calc div{padding:.2cqw 0}.calc{padding:1.6cqw 3cqw}
+  .real{margin-bottom:1.6cqw}.screen .pity{margin-top:1cqw}.num{margin-top:2.6cqw}
 }
-/* кнопка */
+
 .cta{flex:none;padding:0 14px 8px}
 .spin{width:100%;height:54px;border-radius:16px;font-size:17px;font-weight:800;color:#2a1d05;
   background:linear-gradient(180deg,var(--gold2),var(--gold) 55%,var(--goldD));box-shadow:0 8px 24px #f3c14b40, inset 0 1px 0 #fff8;display:flex;align-items:center;justify-content:center;gap:8px}
@@ -190,10 +197,10 @@ h2{font-size:18px;margin:6px 0 10px}
         </div>
         <button class="real" id="real">Хочу такой номер в жизни</button>
         <div class="acts" id="acts"><button class="sell" id="sell">Продать</button><button id="share">Похвастаться</button></div>
+        <div class="cta"><button class="spin" id="spin">Крутить <small>бесплатно</small></button><div class="pity" id="pity"></div></div>
         <div class="home"></div>
       </div></div>
     </div>
-    <div class="cta"><button class="spin" id="spin">Крутить первый номер <small>бесплатно</small></button><div class="pity" id="pity"></div></div>
   </div>
 
   <!-- КЕЙСЫ -->
@@ -355,11 +362,11 @@ function total(){return st.hist.slice().sort(function(a,b){return b.v-a.v}).slic
 function renderTop(){
   $('coins').textContent=money(st.coins);$('energy').textContent=st.energy;
   var sb=$('spin');
-  if(st.spins===0){sb.innerHTML='Крутить первый номер <small>бесплатно</small>';sb.disabled=false}
+  if(st.spins===0){sb.innerHTML='Крутить <small>бесплатно</small>';sb.disabled=false}
   else if(st.energy>0){sb.innerHTML='Крутить <small>⚡1</small>';sb.disabled=false}
   else if(st.coins>=SPIN_COST){sb.innerHTML='Крутить <small>'+money(SPIN_COST)+' монет</small>';sb.disabled=false}
   else{sb.innerHTML='Энергия закончилась <small>завтра +20</small>';sb.disabled=true}
-  $('pity').innerHTML=st.spins?'Гарант <b>эпического</b> через '+(PITY-st.pity)+' круток':'Первый номер — гарантированно «Редкий» или выше';
+  $('pity').innerHTML=st.spins?'Гарант <b>эпического</b> через '+(PITY-st.pity)+' круток':'Первый номер — «Редкий» или выше';
 }
 var current=null;
 function showResult(x){
