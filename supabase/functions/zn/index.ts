@@ -229,9 +229,16 @@ async function hook(req: Request) {
   if (t.startsWith('/start')) {
     const pl = t.split(' ')[1] || '';
     const fu = m.from || {};
-    if (/^r[0-9a-f]{8}$/.test(pl) && fu.id) await rpc('zn_state', { p_tg: fu.id, p_name: String(fu.first_name || 'Игрок').slice(0, 20), p_username: fu.username || null, p_start: pl }).catch(() => {});
-    await tg('sendMessage', { chat_id: m.chat.id, text: 'Золотые номера — крути и собирай красивые номера: зеркальные, лесенки, четыре одинаковых в конце.\n\nПервый номер бесплатно и не ниже «Редкого». Каждый день +20 круток и 3 000 монет.\n\nНомера игровые, это не продажа настоящих SIM.',
-      reply_markup: { inline_keyboard: [[{ text: 'Играть', web_app: { url: APP_URL } }]] } });
+    let isRef = false;
+    if (/^r[0-9a-f]{8}$/.test(pl) && fu.id) {
+      const st = await rpc('zn_state', { p_tg: fu.id, p_name: String(fu.first_name || 'Игрок').slice(0, 20), p_username: fu.username || null, p_start: pl }).catch(() => null);
+      isRef = !!(st && st.referred_by && !st.ref_bonus_done);
+    }
+    const nm = String(fu.first_name || '').replace(/[<>&]/g, '').slice(0, 30);
+    const caption = `👋 Добро пожаловать${nm ? ', ' + nm : ''}!\n\nКрути барабан и выбивай красивые номера: зеркальные, лесенки, «777», четыре одинаковых в конце. Чем красивее номер, тем дороже.\n\n🎁 Первый номер бесплатно и не ниже «Редкого»\n⚡ Каждый день +20 круток и 3 000 монет\n🏆 Рейтинг, задания и конкурс роликов${isRef ? '\n👥 Ты пришёл по приглашению: после первой крутки +5 000 монет тебе и другу' : ''}\n\nНомера игровые, это не продажа SIM-карт.`;
+    const kb = { inline_keyboard: [[{ text: '🎰 Играть', web_app: { url: APP_URL } }]] };
+    const r = await tg('sendAnimation', { chat_id: m.chat.id, animation: APP_URL + 'brand/welcome.mp4', caption, reply_markup: kb });
+    if (!r.ok) await tg('sendMessage', { chat_id: m.chat.id, text: caption, reply_markup: kb });
   } else if (t.startsWith('/paysupport')) {
     await tg('sendMessage', { chat_id: m.chat.id, text: 'Проблема с оплатой? Опиши её одним сообщением прямо здесь: дату, пакет и что пошло не так. Монеты, которые не зачислились, вернём или зачислим вручную.' });
   } else if (t.startsWith('/terms')) {
@@ -239,12 +246,16 @@ async function hook(req: Request) {
   }
   return new Response('ok');
 }
+const DESC = '«Золотые номера» — игра-коллекция красивых номеров телефона.\n\n📱 Крути барабан и выбивай номера: зеркальные, лесенки, «777», четыре одинаковых в конце\n💎 6 редкостей — от Обычного до Мифического\n🏆 Рейтинг игроков и конкурс роликов\n🎁 Каждый день +20 круток, задания и награды за вход\n👥 Зови друзей — бонусы вам обоим\n\nНомера игровые, это не продажа SIM-карт. Нажми «Старт», чтобы начать.';
+const SHORT = 'Крути и собирай красивые номера телефонов. Рейтинг, задания, конкурс роликов. Это игра, не продажа SIM.';
 async function setup(origin: string) {
   if (!TOKEN) return json({ error: 'no_token' }, 500);
   const url = `${origin}/functions/v1/zn/hook`;
   const a = await tg('setWebhook', { url, secret_token: await hookSecret(), allowed_updates: ['message', 'pre_checkout_query'], drop_pending_updates: true });
   const b = await tg('setMyCommands', { commands: [{ command: 'start', description: 'Играть' }, { command: 'paysupport', description: 'Помощь с оплатой' }, { command: 'terms', description: 'Условия' }] });
-  return json({ webhook: a.ok, commands: b.ok, desc: a.description });
+  const c = await tg('setMyDescription', { description: DESC });
+  const d = await tg('setMyShortDescription', { short_description: SHORT });
+  return json({ webhook: a.ok, commands: b.ok, description: c.ok, short: d.ok, desc: a.description || c.description || d.description });
 }
 
 Deno.serve(async (req) => {
