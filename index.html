@@ -41,12 +41,12 @@ h2{font-size:18px;margin:6px 0 10px}
 .phone:before,.phone:after{content:"";position:absolute;right:-1.6%;width:1.6%;border-radius:0 3px 3px 0;background:linear-gradient(#3a3f4c,#20232b)}
 .phone:before{top:18%;height:9%}.phone:after{top:30%;height:14%}
 .screen{position:relative;width:100%;height:100%;border-radius:9% / 4.4%;overflow:hidden;
-  background:linear-gradient(170deg,#18213a 0%,#0d1222 55%,#120d1f 100%);display:flex;flex-direction:column;container-type:inline-size}
-.screen:before{content:"";position:absolute;inset:0;background:radial-gradient(85% 45% at 50% 42%,var(--glowA,rgba(59,74,122,.45)),#0000 70%);transition:background .6s}
+  background:#121317 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='800' viewBox='0 0 400 800'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%231d1e24'/%3E%3Cstop offset='.55' stop-color='%23131418'/%3E%3Cstop offset='1' stop-color='%230c0d10'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='400' height='800' fill='url(%23g)'/%3E%3Cg fill='none' stroke='%23d9b25a' stroke-opacity='.07' stroke-width='1.2'%3E%3Cpath d='M-20 120 C80 60 160 190 260 130 S380 60 420 110'/%3E%3Cpath d='M-20 160 C80 100 160 230 260 170 S380 100 420 150'/%3E%3Cpath d='M-20 200 C80 140 160 270 260 210 S380 140 420 190'/%3E%3Cpath d='M-20 600 C90 650 170 540 270 610 S370 680 420 630'/%3E%3Cpath d='M-20 640 C90 690 170 580 270 650 S370 720 420 670'/%3E%3Cpath d='M-20 680 C90 730 170 620 270 690 S370 760 420 710'/%3E%3Cpath d='M-20 720 C90 770 170 660 270 730 S370 800 420 750'/%3E%3C/g%3E%3Ccircle cx='330' cy='90' r='120' fill='%23ffffff' fill-opacity='.025'/%3E%3Ccircle cx='60' cy='720' r='150' fill='%23d9b25a' fill-opacity='.03'/%3E%3C/svg%3E") center/cover no-repeat;display:flex;flex-direction:column;container-type:inline-size}
+.screen:before{content:"";position:absolute;inset:0;background:radial-gradient(70% 30% at 50% 48%,rgba(0,0,0,.45),#0000 75%)}
 .app{position:relative;display:flex;align-items:center;justify-content:center;gap:1.8cqw;margin-top:4cqw;font-size:3.6cqw;font-weight:800;letter-spacing:.14em;color:var(--gold)}
 .app svg{width:4.4cqw;height:4.4cqw}
-.sim{width:14cqw;height:10.5cqw;margin:0 auto 4cqw;border-radius:2cqw;background:linear-gradient(135deg,#ffe9a6,#d9a53a 50%,#8a5d12);position:relative;box-shadow:0 0 6cqw rgba(243,193,75,.25)}
-.sim:after{content:"";position:absolute;inset:22% 18%;border:.5cqw solid #7a520866;border-radius:1cqw;background:linear-gradient(90deg,#0000 45%,#7a520855 45% 55%,#0000 55%),linear-gradient(0deg,#0000 45%,#7a520855 45% 55%,#0000 55%)}
+.sim{width:30cqw;margin:0 auto 4cqw;filter:drop-shadow(0 2cqw 4cqw #000a)}.sim svg{display:block;width:100%;height:auto}
+._old_sim_after{content:"";position:absolute;inset:22% 18%;border:.5cqw solid #7a520866;border-radius:1cqw;background:linear-gradient(90deg,#0000 45%,#7a520855 45% 55%,#0000 55%),linear-gradient(0deg,#0000 45%,#7a520855 45% 55%,#0000 55%)}
 .cam{position:absolute;top:2.2%;left:50%;transform:translateX(-50%);width:4.6cqw;height:4.6cqw;border-radius:50%;background:#05060a;box-shadow:inset 0 0 0 1px #222a}
 .sbar{position:relative;display:flex;justify-content:space-between;align-items:center;padding:4.2cqw 7cqw 0;font-size:3.9cqw;font-weight:600;color:#dfe5f2}
 .sbar .ic{display:flex;gap:1.6cqw;align-items:center}
@@ -55,8 +55,10 @@ h2{font-size:18px;margin:6px 0 10px}
 .lbl{font-size:3.8cqw;letter-spacing:.3em;text-transform:uppercase;color:var(--dim);font-weight:700}
 .rar{margin-top:3cqw;font-size:4.6cqw;font-weight:800;letter-spacing:.12em;text-transform:uppercase;padding:1.2cqw 3.6cqw;border-radius:99px;border:1px solid currentColor;min-height:8cqw;opacity:0;transition:opacity .3s}
 .rar.on{opacity:1}
-.num{margin-top:5cqw;font-variant-numeric:tabular-nums;font-weight:800;color:#fff;line-height:1}
-.num .l1{font-size:8.6cqw;color:#c9d2e6;display:flex;justify-content:center;align-items:baseline;gap:1.6cqw}
+.rar.on{background:#0d0e12d9;box-shadow:0 0 0 1px currentColor inset,0 0 5cqw -1cqw currentColor}
+.num{margin-top:4cqw;font-variant-numeric:tabular-nums;font-weight:800;color:#fff;line-height:1}
+.num .l1{font-size:9.4cqw;display:flex;justify-content:center;align-items:center;white-space:nowrap;height:1em;line-height:1;letter-spacing:-.01em}
+.num .pre{color:#aab3c6;margin-right:.28em;display:inline-flex}.num .gap{display:inline-block;width:.28em}
 .num .l2{font-size:15cqw;margin-top:2.6cqw;display:flex;justify-content:center;align-items:center;letter-spacing:-.02em;height:1em;line-height:1}
 .num .l1>*,.num .l2>*{line-height:1}
 .f7{display:inline-block;transform:scaleX(-1)}
@@ -64,9 +66,14 @@ h2{font-size:18px;margin:6px 0 10px}
 .reel>i{display:block;font-style:normal;transition:transform 1s cubic-bezier(.12,.8,.2,1)}
 .reel>i>u{display:block;height:1.2em;line-height:1.2em;text-decoration:none}
 .sep{display:inline-block;width:.38em;text-align:center;color:#6f7b96;font-weight:700;line-height:1;height:1em}
-.val{margin-top:5cqw;font-size:7.4cqw;font-weight:800;color:var(--gold2);min-height:8.6cqw;opacity:0;transform:translateY(6px);transition:.35s}
+.val{margin-top:3.6cqw;font-size:7.4cqw;font-weight:800;color:var(--gold2);min-height:8.6cqw;opacity:0;transform:translateY(6px);transition:.35s}
 .val.on{opacity:1;transform:none}
-.why{margin-top:3cqw;display:flex;flex-wrap:wrap;gap:1.6cqw;justify-content:center;min-height:7cqw}
+.why{margin-top:3cqw;width:100%;min-height:7cqw}
+.calc{background:#0b0c10cc;border:1px solid #ffffff17;border-radius:3.4cqw;padding:2.4cqw 3.4cqw;font-size:3.4cqw;text-align:left;backdrop-filter:blur(4px)}
+.calc div{display:flex;justify-content:space-between;gap:2cqw;padding:.8cqw 0;color:#c7cdda}
+.calc div b{color:#fff;white-space:nowrap}.calc .m b{color:var(--gold2)}
+.calc .f{border-top:1px dashed #ffffff26;margin-top:1cqw;padding-top:1.6cqw;font-weight:700;color:#e8ecf4}
+.calc .f b{color:var(--gold2)}.calc .f small{display:block;font-weight:600;color:var(--dim);font-size:.85em}
 .chip{font-size:3.3cqw;font-weight:700;background:#ffffff12;border:1px solid #ffffff1c;border-radius:99px;padding:1cqw 2.6cqw;color:#dfe5f2}
 .chip b{color:var(--gold2)}
 .acts{position:relative;display:flex;gap:3cqw;padding:0 6cqw 4cqw;opacity:0;pointer-events:none;transition:.3s}
@@ -159,7 +166,18 @@ h2{font-size:18px;margin:6px 0 10px}
         </span></div>
         <div class="app"><svg viewBox="0 0 24 24"><path d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1A17 17 0 0 1 3 4c0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.3.2 2.5.6 3.6.1.3 0 .7-.2 1z" fill="currentColor"/></svg>ЗОЛОТЫЕ НОМЕРА</div>
         <div class="call">
-          <div class="sim"></div>
+          <div class="sim"><svg viewBox="0 0 250 160">
+  <defs><linearGradient id="sb" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f4f1ea"/><stop offset=".6" stop-color="#dcd7cc"/><stop offset="1" stop-color="#bdb6a8"/></linearGradient>
+  <linearGradient id="sg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff0b8"/><stop offset=".45" stop-color="#e3b04a"/><stop offset="1" stop-color="#9a6a14"/></linearGradient></defs>
+  <path d="M10 0H208L250 42V150Q250 160 240 160H10Q0 160 0 150V10Q0 0 10 0Z" fill="url(#sb)"/>
+  <path d="M10 0H208L250 42V150Q250 160 240 160H10Q0 160 0 150V10Q0 0 10 0Z" fill="none" stroke="#fff" stroke-opacity=".6" stroke-width="2"/>
+  <rect x="26" y="36" width="96" height="84" rx="12" fill="url(#sg)" stroke="#8a5d12" stroke-width="2"/>
+  <g fill="none" stroke="#8a5d12" stroke-width="2.4" stroke-linecap="round">
+   <path d="M26 64H56M26 92H56M92 64H122M92 92H122M56 36V120M92 36V120M56 64Q74 54 92 64M56 92Q74 102 92 92"/></g>
+  <text x="136" y="88" font-family="Inter,Arial,sans-serif" font-weight="800" font-size="17" fill="#8a7d64">ЗОЛОТЫЕ</text>
+  <text x="136" y="110" font-family="Inter,Arial,sans-serif" font-weight="800" font-size="17" fill="#8a7d64">НОМЕРА</text>
+  <text x="136" y="134" font-family="Inter,Arial,sans-serif" font-weight="600" font-size="13" fill="#a89d86">nano · 5G</text>
+</svg></div>
           <div class="lbl" id="lbl">Твой первый номер</div>
           <div class="rar" id="rar">&nbsp;</div>
           <div class="num" id="num"></div>
@@ -281,9 +299,9 @@ function score(n){
   var u={};t.split('').forEach(function(c){u[c]=1});var k=Object.keys(u).length;
   if(k<=2&&tr<7)add(6,'Две цифры');else if(k===3)add(2,'Три цифры');
   if(code[0]===code[1]&&code[1]===code[2])add(3,'Код '+code);else if(code==='911'||code==='900')add(2,'Код '+code);
-  var v=Math.round((600+rnd(900))*mult/10)*10;
+  var base=Math.round((600+rnd(900))/10)*10,v=base*mult;
   var r=v<2000?1:v<8000?2:v<40000?3:v<200000?4:v<1500000?5:6;
-  return{value:v,rarity:r,why:why};
+  return{value:v,rarity:r,why:why,base:base};
 }
 function pickR(t){var x=Math.random(),c=0;for(var r=1;r<7;r++){c+=t[r];if(x<c)return r}for(r=6;r>0;r--)if(t[r])return r;return 1}
 function rollR(target){var n,s,g=0;do{n=generate();s=score(n);g++}while(s.rarity!==target&&g<300000);return{n:n,v:s.value,r:s.rarity,why:s.why,t:Date.now()}}
@@ -305,17 +323,15 @@ function plus7(){return '+<span class="f7">7</span>'}
 /* ---------- барабаны ---------- */
 var numEl=$('num');
 function buildStatic(n){
-  var l2=n?n.slice(3):'';
-  numEl.innerHTML='<div class="l1">'+plus7()+'<span>'+(n?n.slice(0,3):'•••')+'</span></div><div class="l2">'+
-    (n?l2.slice(0,3)+'<span class="sep">-</span>'+l2.slice(3,5)+'<span class="sep">-</span>'+l2.slice(5):'•••<span class="sep">-</span>••<span class="sep">-</span>••')+'</div>';
+  var d=n||'••••••••••',h='<div class="l1"><span class="pre">'+plus7()+'</span>';
+  for(var i=0;i<10;i++){if(i===3)h+='<span class="gap"></span>';if(i===6||i===8)h+='<span class="sep">-</span>';h+='<span>'+d[i]+'</span>'}
+  numEl.innerHTML=h+'</div>';
 }
 function buildReels(n,prev){
-  var html='<div class="l1">'+plus7()+'<span>';
+  var html='<div class="l1"><span class="pre">'+plus7()+'</span>';
   var idx=0;
   function reel(d,i){var len=14+i*3,s='',p=prev&&prev[i]?prev[i]:digit();s+='<u>'+p+'</u>';for(var k=1;k<len-1;k++)s+='<u>'+digit()+'</u>';s+='<u>'+d+'</u>';return '<span class="reel"><i data-len="'+len+'" style="transition-duration:'+(0.9+i*0.12)+'s">'+s+'</i></span>'}
-  for(var i=0;i<3;i++)html+=reel(n[i],idx++);
-  html+='</span></div><div class="l2">';
-  for(i=3;i<10;i++){if(i===6||i===8)html+='<span class="sep">-</span>';html+=reel(n[i],idx++)}
+  for(var i=0;i<10;i++){if(i===3)html+='<span class="gap"></span>';if(i===6||i===8)html+='<span class="sep">-</span>';html+=reel(n[i],idx++)}
   html+='</div>';
   numEl.innerHTML=html;
   numEl.offsetHeight;
@@ -346,7 +362,10 @@ function showResult(x){
   $('lbl').textContent='Тебе выпал';
   var r=$('rar');r.textContent=RN[x.r];r.className='rar on c'+x.r;
   var v=$('val');v.textContent=money(x.v)+' ₽';v.classList.add('on');
-  $('why').innerHTML=x.why.length?x.why.map(function(w){return '<span class="chip">'+esc(w[0])+' <b>×'+w[1]+'</b></span>'}).join(''):'<span class="chip">Без особенностей</span>';
+  var prod=x.why.reduce(function(a,w){return a*w[1]},1),base=Math.round(x.v/prod);
+  $('why').innerHTML='<div class="calc"><div><span>Базовая цена номера</span><b>'+money(base)+' ₽</b></div>'+
+    (x.why.length?x.why.map(function(w){return '<div class="m"><span>'+esc(w[0])+'</span><b>×'+w[1]+'</b></div>'}).join(''):'<div><span>Особенностей нет</span><b>×1</b></div>')+
+    '<div class="f"><span>Итог<small>'+money(base)+(x.why.length?' × '+x.why.map(function(w){return w[1]}).join(' × '):'')+'</small></span><b>'+money(x.v)+' ₽</b></div></div>';
   $('acts').classList.add('on');$('real').classList.add('on');
   $('sell').textContent='Продать · '+money(Math.round(x.v*SELL_RATE));
   document.documentElement.style.setProperty('--glow',RC[x.r]);document.documentElement.style.setProperty('--glowA',RGA[x.r]);
