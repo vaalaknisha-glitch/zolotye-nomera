@@ -85,7 +85,8 @@ async function hmac(key: ArrayBuffer | Uint8Array, data: string) {
   return new Uint8Array(await crypto.subtle.sign('HMAC', k, enc.encode(data)));
 }
 const hex = (b: Uint8Array) => [...b].map((x) => x.toString(16).padStart(2, '0')).join('');
-async function checkInit(initData: string): Promise<{ id: number; name: string } | null> {
+type U = { id: number; name: string; username: string; start: string };
+async function checkInit(initData: string): Promise<U | null> {
   if (!TOKEN || !initData || initData.length > 4096) return null;
   const p = new URLSearchParams(initData);
   const hash = p.get('hash'); if (!hash) return null;
@@ -98,7 +99,11 @@ async function checkInit(initData: string): Promise<{ id: number; name: string }
   if (diff) return null;
   const age = Date.now() / 1000 - Number(p.get('auth_date') || 0);
   if (!(age < 86400)) return null;
-  try { const u = JSON.parse(p.get('user') || '{}'); if (!u.id) return null; return { id: Number(u.id), name: String(u.first_name || 'Игрок').slice(0, 20) }; } catch { return null; }
+  try {
+    const u = JSON.parse(p.get('user') || '{}'); if (!u.id) return null;
+    const un = /^[A-Za-z0-9_]{4,32}$/.test(String(u.username || '')) ? String(u.username) : '';
+    return { id: Number(u.id), name: String(u.first_name || 'Игрок').slice(0, 20), username: un, start: String(p.get('start_param') || '').slice(0, 64) };
+  } catch { return null; }
 }
 async function tg(method: string, body: unknown) {
   const r = await fetch(`https://api.telegram.org/bot${TOKEN}/${method}`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
@@ -112,35 +117,80 @@ async function finish(tgid: number, id: number, r: number) {
   await rpc('zn_spin_finish', { p_tg: tgid, p_id: id, p_n: x.n, p_v: x.v, p_why: x.why });
   return x;
 }
-async function state(tgid: number, name: string) {
-  let s = await rpc('zn_state', { p_tg: tgid, p_name: name });
-  if (s.pending && s.pending.length) { for (const p of s.pending) await finish(tgid, p.id, p.r); s = await rpc('zn_state', { p_tg: tgid, p_name: name }); }
-  delete s.pending; delete s.tg;
+async function state(u: U) {
+  const a = { p_tg: u.id, p_name: u.name, p_username: u.username || null, p_start: u.start || null };
+  let s = await rpc('zn_state', a);
+  if (s.pending && s.pending.length) { for (const p of s.pending) await finish(u.id, p.id, p.r); s = await rpc('zn_state', a); }
+  for (const k of ['pending', 'tg', 'referred_by', 'ref_earn_day', 'ref_earn_today', 'pass_month']) delete s[k];
   return s;
 }
+// Картинка «Похвастаться»: кладём JPEG в Storage и готовим сообщение для tg.shareMessage
+async function share(u: U, b: any) {
+  const id = Number(b.id) || 0;
+  const h: Record<string, string> = { apikey: KEY };
+  if (KEY.startsWith('eyJ')) h.Authorization = 'Bearer ' + KEY;
+  const q = await fetch(`${SB}/rest/v1/zn_numbers?id=eq.${id}&tg=eq.${u.id}&n=not.is.null&select=n,v,r`, { headers: h });
+  const rows = q.ok ? await q.json() : [];
+  if (!rows.length) return json({ error: 'not_found' }, 404);
+  const img = String(b.img || '');
+  if (!img.startsWith('/9j/') || img.length > 2_000_000) return json({ error: 'bad_img' }, 400);
+  const bin = Uint8Array.from(atob(img), (c) => c.charCodeAt(0));
+  const name = `${u.id}-${id}.jpg`;
+  const up = await fetch(`${SB}/storage/v1/object/shares/${name}`, { method: 'POST', headers: { ...h, 'Content-Type': 'image/jpeg', 'x-upsert': 'true', 'cache-control': '3600' }, body: bin });
+  if (!up.ok) { console.error('upload', up.status, await up.text()); return json({ error: 'upload' }, 502); }
+  const url = `${SB}/storage/v1/object/public/shares/${name}?v=${Date.now() % 100000}`;
+  const st = await state(u);
+  const link = `https://t.me/${BOT}?startapp=r${st.ref_code}`;
+  const caption = `Мой номер в «Золотых номерах»: ${RN[rows[0].r] || ''}, оценка ${Number(rows[0].v).toLocaleString('ru-RU')} ₽. Сможешь круче?\nПо ссылке +5 000 монет после первой крутки.`;
+  const markup = { inline_keyboard: [[{ text: 'Крутить свой номер', url: link }]] };
+  await rpc('zn_act', { p_tg: u.id, p_op: 'shared', p_arg: null });
+  const r = await tg('savePreparedInlineMessage', { user_id: u.id, result: { type: 'photo', id: `s${id}`, photo_url: url, thumbnail_url: url, caption, reply_markup: markup },
+    allow_user_chats: true, allow_bot_chats: false, allow_group_chats: true, allow_channel_chats: true });
+  if (r.ok) return json({ prepared: r.result.id, link });
+  console.error('prepared', r.description);
+  // запасной путь: присылаем картинку в чат с ботом, её можно переслать
+  const s2 = await tg('sendPhoto', { chat_id: u.id, photo: url, caption: caption + '\n\nПерешли это сообщение другу 👆', reply_markup: markup });
+  return json({ sent: !!s2.ok, link, detail: r.description });
+}
+const RN = ['', 'Обычный', 'Необычный', 'Редкий', 'Эпический', 'Легендарный', 'Мифический'];
+const BOT = 'zolotnomer_bot';
+const ACTS = new Set(['streak', 'task', 'pass', 'ladder', 'promo', 'video', 'show_tg']);
 async function api(req: Request) {
   let b: any; try { b = await req.json(); } catch { return json({ error: 'bad_json' }, 400); }
   const u = await checkInit(String(b.initData || ''));
   if (!u) return json({ error: TOKEN ? 'auth' : 'no_token' }, 403);
   const op = String(b.op || '');
   if (op === 'state') {
-    const [s, hist, top] = await Promise.all([state(u.id, u.name), rpc('zn_hist', { p_tg: u.id }), rpc('zn_hist_top', { p_tg: u.id })]);
+    const [s, hist, top] = await Promise.all([state(u), rpc('zn_hist', { p_tg: u.id }), rpc('zn_hist_top', { p_tg: u.id })]);
     return json({ state: s, hist, top, me: String(u.id) });
   }
   if (op === 'spin') {
-    await state(u.id, u.name);
+    await state(u);
     const src = String(b.src || ''), cs = b.case ? String(b.case) : null;
     const st = await rpc('zn_spin_begin', { p_tg: u.id, p_src: src, p_case: cs });
     if (st.error) return json(st, 409);
     const x = await finish(u.id, st.id, st.r);
-    const s = await state(u.id, u.name);
+    const s = await state(u);
     return json({ num: { id: st.id, n: x.n, v: x.v, r: x.r, why: x.why, src: cs || src, t: Math.floor(Date.now() / 1000) }, first: st.first, state: s });
   }
   if (op === 'sell') {
     const r = await rpc('zn_sell', { p_tg: u.id, p_id: Number(b.id) || 0 });
     if (r.error) return json(r, 409);
-    return json({ gain: r.gain, state: await state(u.id, u.name) });
+    return json({ gain: r.gain, state: await state(u) });
   }
+  if (op === 'social') {
+    await state(u);
+    const [soc, contest] = await Promise.all([rpc('zn_social', { p_tg: u.id }), rpc('zn_contest', { p_who: String(u.id) })]);
+    return json({ social: soc, contest });
+  }
+  if (op === 'act') {
+    const a = String(b.act || '');
+    if (!ACTS.has(a)) return json({ error: 'bad_op' }, 400);
+    const r = await rpc('zn_act', { p_tg: u.id, p_op: a, p_arg: b.arg == null ? null : String(b.arg).slice(0, 300) });
+    if (r.error) return json(r, 409);
+    return json({ ...r, state: await state(u) });
+  }
+  if (op === 'share') return await share(u, b);
   if (op === 'invoice') {
     const k = String(b.pack || ''), p = PACKS[k];
     if (!p) return json({ error: 'bad_pack' }, 400);
@@ -177,6 +227,9 @@ async function hook(req: Request) {
   }
   const t = String(m?.text || '');
   if (t.startsWith('/start')) {
+    const pl = t.split(' ')[1] || '';
+    const fu = m.from || {};
+    if (/^r[0-9a-f]{8}$/.test(pl) && fu.id) await rpc('zn_state', { p_tg: fu.id, p_name: String(fu.first_name || 'Игрок').slice(0, 20), p_username: fu.username || null, p_start: pl }).catch(() => {});
     await tg('sendMessage', { chat_id: m.chat.id, text: 'Золотые номера — крути и собирай красивые номера: зеркальные, лесенки, четыре одинаковых в конце.\n\nПервый номер бесплатно и не ниже «Редкого». Каждый день +20 круток и 3 000 монет.\n\nНомера игровые, это не продажа настоящих SIM.',
       reply_markup: { inline_keyboard: [[{ text: 'Играть', web_app: { url: APP_URL } }]] } });
   } else if (t.startsWith('/paysupport')) {
