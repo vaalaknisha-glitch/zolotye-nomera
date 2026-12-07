@@ -248,6 +248,18 @@ async function hook(req: Request) {
 }
 const DESC = '«Золотые номера» — игра-коллекция красивых номеров телефона.\n\n📱 Крути барабан и выбивай номера: зеркальные, лесенки, «777», четыре одинаковых в конце\n💎 6 редкостей — от Обычного до Мифического\n🏆 Рейтинг игроков и конкурс роликов\n🎁 Каждый день +20 круток, задания и награды за вход\n👥 Зови друзей — бонусы вам обоим\n\nНомера игровые, это не продажа SIM-карт. Нажми «Старт», чтобы начать.';
 const SHORT = 'Крути и собирай красивые номера телефонов. Рейтинг, задания, конкурс роликов. Это игра, не продажа SIM.';
+// Аватар бота из brand/icon.jpg (Bot API setMyProfilePhoto, загрузка файлом)
+async function avatar() {
+  if (!TOKEN) return json({ error: 'no_token' }, 500);
+  const img = await fetch(APP_URL + 'brand/icon.jpg');
+  if (!img.ok) return json({ error: 'no_icon', status: img.status }, 502);
+  const fd = new FormData();
+  fd.append('photo', JSON.stringify({ type: 'static', photo: 'attach://pic' }));
+  fd.append('pic', new Blob([await img.arrayBuffer()], { type: 'image/jpeg' }), 'icon.jpg');
+  const r = await fetch(`https://api.telegram.org/bot${TOKEN}/setMyProfilePhoto`, { method: 'POST', body: fd });
+  const j = await r.json();
+  return json({ ok: j.ok, desc: j.description });
+}
 async function setup(origin: string) {
   if (!TOKEN) return json({ error: 'no_token' }, 500);
   const url = `${origin}/functions/v1/zn/hook`;
@@ -264,6 +276,7 @@ Deno.serve(async (req) => {
   try {
     if (path.endsWith('/hook')) return await hook(req);
     if (path.endsWith('/setup')) return await setup(SB);
+    if (path.endsWith('/avatar')) return await avatar();
     if (path.endsWith('/health')) return json({ ok: true, token: !!TOKEN, key: !!KEY });
     if (req.method === 'POST') return await api(req);
     return json({ ok: true });
