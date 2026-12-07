@@ -25,7 +25,8 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 .me{display:flex;align-items:center;gap:8px;flex:1;min-width:0}
 .ava{width:30px;height:30px;border-radius:50%;background:linear-gradient(135deg,var(--gold2),var(--goldD));color:#2a1d05;font-weight:800;display:flex;align-items:center;justify-content:center;flex:none}
 .me b{display:block;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.me small{color:var(--dim);font-size:11px}
+.me small{color:var(--dim);font-size:11px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.me>div{min-width:0}
 .pill{display:flex;align-items:center;gap:4px;background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:5px 10px;font-weight:700;font-size:13px;white-space:nowrap}
 .pill svg{width:14px;height:14px}
 
@@ -992,7 +993,7 @@ $('tabs').onclick=function(e){var b=e.target.closest('button');if(b)go(b.dataset
 
 /* ---------- старт ---------- */
 /* Telegram кеширует страницу: если на сайте новая сборка, перезагружаемся на неё (один раз) */
-var BUILD='2026-12-07b';
+var BUILD='2026-12-07c';
 fetch('version.txt?'+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.text():''}).then(function(v){v=(v||'').trim();
   if(v&&v!==BUILD&&location.search.indexOf('v='+v)<0)location.replace(location.pathname+'?v='+encodeURIComponent(v)+location.hash)}).catch(function(){});
 function refresh(){return call('state').then(function(r){apply(r);return r})}
