@@ -1,0 +1,6 @@
+<!doctype html><meta charset="utf-8"><title>relay</title><body>relay
+<script>
+addEventListener('message',async e=>{const n=e.data&&e.data.zn;if(!n||!/^[\w.-]+\.mp4$/.test(n))return;
+try{const r=await fetch('https://raw.githubusercontent.com/vaalaknisha-glitch/zolotye-nomera/claude/project-thread-bug628/promo/video/'+n);const b=await r.blob();e.source.postMessage({znblob:b,name:n,status:r.status},e.origin)}catch(err){e.source.postMessage({znerr:String(err)},e.origin)}});
+parent.postMessage({znready:1},'*');
+</script>
