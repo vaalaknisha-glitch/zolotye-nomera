@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src https://lokrgzsjmexsvesjfjud.supabase.co; base-uri 'none'; form-action 'none'">
+<title>Золотые номера</title>
+<script src="telegram-web-app.js"></script>
+<style>
+  :root{
+    --bg:#14110d; --bg2:#1d1913; --gold:#e8b64c; --gold2:#ffd77a; --ink:#efe6d2; --dim:#9a8f7a;
+    --lcd:#a9c27a; --lcd2:#8fa862; --lcdInk:#1f2a12;
+    --c1:#b9b1a0; --c2:#7fcf7a; --c3:#5fa8ff; --c4:#c07cff; --c5:#ffc94a; --c6:#ff7ab6;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.35 -apple-system,"Segoe UI",Roboto,Arial,sans-serif;}
+  body{min-height:100vh;display:flex;flex-direction:column;align-items:center;padding:12px 12px 24px}
+  .top{width:100%;max-width:420px;display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+  .logo{font-weight:800;letter-spacing:.5px;color:var(--gold)}
+  .logo small{display:block;font-weight:500;color:var(--dim);font-size:11px;letter-spacing:0}
+  .pill{background:var(--bg2);border:1px solid #2c261c;border-radius:999px;padding:6px 10px;font-size:13px;color:var(--ink)}
+  .pill b{color:var(--gold2)}
+
+  /* Телефон-«кирпич» */
+  .phone{width:100%;max-width:300px;background:linear-gradient(160deg,#3a3d42,#1f2125 60%,#2b2e33);border-radius:34px 34px 46px 46px;padding:18px 18px 22px;box-shadow:0 18px 40px #0009, inset 0 2px 0 #ffffff14}
+  .brand{text-align:center;color:#c9ccd2;font-size:11px;letter-spacing:3px;margin-bottom:8px;opacity:.8}
+  .screen{background:linear-gradient(180deg,var(--lcd),var(--lcd2));border-radius:8px;border:4px solid #111;padding:10px 10px 12px;color:var(--lcdInk);font-family:"Courier New",ui-monospace,monospace;min-height:168px;position:relative;overflow:hidden}
+  .screen:after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(0deg,#0000 0 2px,#0000000d 2px 3px);pointer-events:none}
+  .status{display:flex;justify-content:space-between;font-size:11px;font-weight:700}
+  .rar{margin-top:10px;text-align:center;font-size:12px;font-weight:700;letter-spacing:2px;text-transform:uppercase;min-height:16px}
+  .num{margin-top:6px;text-align:center;font-weight:800;font-size:21px;letter-spacing:.5px;white-space:nowrap}
+  .num .f7{display:inline-block;transform:scaleX(-1);}
+  .num.spin{filter:blur(1px);opacity:.75}
+  .val{text-align:center;font-weight:800;font-size:18px;margin-top:6px;min-height:22px}
+  .why{text-align:center;font-size:11px;margin-top:4px;min-height:28px}
+  .keys{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-top:14px}
+  .key{background:linear-gradient(#4a4e55,#33363b);border-radius:12px;height:22px;box-shadow:inset 0 1px 0 #ffffff1f;color:#d7dae0;font-size:11px;display:flex;align-items:center;justify-content:center}
+
+  .btn{width:100%;max-width:420px;border:0;border-radius:14px;padding:15px;font-size:16px;font-weight:800;cursor:pointer;margin-top:12px}
+  .btn.main{background:linear-gradient(180deg,var(--gold2),var(--gold));color:#2a1d05;box-shadow:0 6px 18px #e8b64c44}
+  .btn.main:disabled{opacity:.5}
+  .row{width:100%;max-width:420px;display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .btn.sec{background:var(--bg2);color:var(--ink);border:1px solid #2f281d;font-weight:700;font-size:14px;margin-top:8px}
+  .hint{max-width:420px;color:var(--dim);font-size:12px;text-align:center;margin-top:8px}
+
+  .sms{position:fixed;left:50%;top:14px;transform:translate(-50%,-140%);transition:transform .35s;background:#22201b;border:1px solid #3a3326;border-radius:14px;padding:10px 14px;max-width:360px;width:calc(100% - 24px);z-index:9;box-shadow:0 10px 30px #000a;font-size:13px}
+  .sms.show{transform:translate(-50%,0)}
+  .sms b{color:var(--gold2)}
+
+  h3{width:100%;max-width:420px;margin:20px 0 6px;font-size:14px;color:var(--gold)}
+  .book{width:100%;max-width:420px;display:flex;flex-direction:column;gap:6px}
+  .item{display:flex;justify-content:space-between;align-items:center;background:var(--bg2);border-radius:10px;padding:8px 10px;font-family:"Courier New",monospace;font-weight:700;font-size:14px}
+  .item .f7{display:inline-block;transform:scaleX(-1)}
+  .item span:last-child{font-family:inherit;font-size:12px}
+  .empty{color:var(--dim);font-size:13px}
+
+  .modal{position:fixed;inset:0;background:#000b;display:none;align-items:flex-end;justify-content:center;z-index:8}
+  .modal.show{display:flex}
+  .sheet{background:#1b1712;border-radius:18px 18px 0 0;padding:18px;width:100%;max-width:440px}
+  .sheet p{margin:6px 0 12px;color:var(--ink)}
+  .r1{color:var(--c1)}.r2{color:#2f6b2c}.r3{color:#1d4f9b}.r4{color:#5b2a91}.r5{color:#7a5300}.r6{color:#9b1d5c}
+  .t1{color:var(--c1)}.t2{color:var(--c2)}.t3{color:var(--c3)}.t4{color:var(--c4)}.t5{color:var(--c5)}.t6{color:var(--c6)}
+  .disc{max-width:420px;color:#6f6656;font-size:11px;text-align:center;margin-top:18px}
+</style>
+</head>
+<body>
+<div class="sms" id="sms"></div>
+
+<div class="top">
+  <div class="logo">ЗОЛОТЫЕ НОМЕРА<small>крути и собирай красивые номера</small></div>
+  <div class="pill">⚡ <b id="energy">20</b></div>
+</div>
+
+<div class="phone">
+  <div class="brand">GOLDFON</div>
+  <div class="screen">
+    <div class="status"><span id="bars">▂▄▆█</span><span id="clock">12:00</span><span>▮▮▮</span></div>
+    <div class="rar" id="rar">ТВОЙ ПЕРВЫЙ НОМЕР</div>
+    <div class="num" id="num"><span>+</span><span class="f7">7</span><span> ??? ???-??-??</span></div>
+    <div class="val" id="val"></div>
+    <div class="why" id="why">Гарантированно эпический или круче. Бесплатно.</div>
+  </div>
+  <div class="keys">
+    <div class="key">1</div><div class="key">2 abc</div><div class="key">3 def</div>
+    <div class="key">4 ghi</div><div class="key">5 jkl</div><div class="key">6 mno</div>
+    <div class="key">7 pqrs</div><div class="key">8 tuv</div><div class="key">9 wxyz</div>
+  </div>
+</div>
+
+<button class="btn main" id="spin">Крутить первый номер · бесплатно</button>
+<div class="row" id="after" style="display:none">
+  <button class="btn sec" id="share">Похвастаться</button>
+  <button class="btn sec" id="real">Хочу такой в жизни</button>
+</div>
+<button class="btn sec" id="pay" style="max-width:420px;display:none">Ещё 30 круток · 25 ⭐</button>
+<div class="hint" id="hint">Каждый день 20 бесплатных круток.</div>
+
+<h3>Моя книжка номеров</h3>
+<div class="book" id="book"><div class="empty">Пока пусто. Крути!</div></div>
+
+<div class="disc">Это игра. Номера вымышленные: вместо «+7» в них зеркальная семёрка, позвонить по ним нельзя.</div>
+
+<div class="modal" id="modal"><div class="sheet"><div id="mtext"></div><button class="btn main" id="mok">Понятно</button></div></div>
+
+<script>
+(function(){
+  'use strict';
+  // ---------- настройки ----------
+  var BOT = 'zolotnomer_bot';
+  var SB_URL = 'https://lokrgzsjmexsvesjfjud.supabase.co';
+  var SB_KEY = 'sb_publishable_0gyDC0XUgoNWh1UmcdLouQ_zVuki3KU';
+  var DAILY = 20;
+  var FLIP = 'Γ';  // в Unicode нет зеркальной семёрки, в тексте «Поделиться» ближайший похожий знак
+
+  var tg = window.Telegram && window.Telegram.WebApp;
+  if (tg) { try { tg.ready(); tg.expand(); tg.setHeaderColor('#14110d'); tg.setBackgroundColor('#14110d'); } catch(e){} }
+
+  // ---------- хранилище ----------
+  function load(k, d){ try { var v = localStorage.getItem('zn_'+k); return v ? JSON.parse(v) : d; } catch(e){ return d; } }
+  function save(k, v){ try { localStorage.setItem('zn_'+k, JSON.stringify(v)); } catch(e){} }
+  function today(){ var d = new Date(); return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate(); }
+
+  var device = load('device', null);
+  if (!device) { device = 'd' + Math.random().toString(36).slice(2) + Date.now().toString(36); save('device', device); }
+  var book = load('book', []);
+  var spins = load('spins', 0);
+  var en = load('energy', {day: today(), left: DAILY});
+  if (en.day !== today()) en = {day: today(), left: DAILY};
+  save('energy', en);
+
+  // ---------- аналитика ----------
+  var uidHash = null;
+  function sha(s){
+    if (!window.crypto || !crypto.subtle) return Promise.resolve(null);
+    return crypto.subtle.digest('SHA-256', new TextEncoder().encode('zn:'+s)).then(function(b){
+      return Array.prototype.map.call(new Uint8Array(b), function(x){ return ('0'+x.toString(16)).slice(-2); }).join('').slice(0,32);
+    });
+  }
+  var user = tg && tg.initDataUnsafe && tg.initDataUnsafe.user;
+  var startParam = (tg && tg.initDataUnsafe && tg.initDataUnsafe.start_param) || '';
+  var ready = user ? sha(String(user.id)).then(function(h){ uidHash = h; }) : Promise.resolve();
+  function track(event, data){
+    ready.then(function(){
+      var body = {device_id: device, uid_hash: uidHash, event: event, data: data || {},
+                  platform: (tg && tg.platform) || 'web', start_param: startParam.slice(0,64) || null};
+      fetch(SB_URL + '/rest/v1/zn_events', {method:'POST', keepalive:true,
+        headers:{'apikey':SB_KEY,'Authorization':'Bearer '+SB_KEY,'Content-Type':'application/json','Prefer':'return=minimal'},
+        body: JSON.stringify(body)}).catch(function(){});
+    });
+  }
+
+  // ---------- генерация и оценка ----------
+  function rnd(n){ return Math.floor(Math.random()*n); }
+  function digit(){ return String(rnd(10)); }
+  function rep(c,n){ return new Array(n+1).join(c); }
+  var CODES = ['900','901','902','903','904','905','906','908','909','910','911','912','913','914','915','916','917','918','919','920','921','922','925','926','927','928','929','930','931','932','936','937','939','950','951','952','953','958','960','961','962','963','964','965','966','967','968','969','977','978','980','981','982','983','985','986','987','988','989','991','992','993','994','995','996','997','999'];
+
+  // шаблоны для «красивых» хвостов (последние 7 цифр)
+  var TEMPL = [
+    {w:22, f:function(){ var a=digit(),b=digit(); return digit()+digit()+digit()+a+a+b+b; }},
+    {w:18, f:function(){ var a=digit(),b=digit(); return digit()+digit()+digit()+a+b+a+b; }},
+    {w:14, f:function(){ var a=digit(); return digit()+digit()+digit()+digit()+a+a+a; }},
+    {w:10, f:function(){ var s=rnd(6); var r=''; for(var i=0;i<4;i++) r+=String(s+i); return digit()+digit()+digit()+r; }},
+    {w:8,  f:function(){ var a=digit(),b=digit(),c=digit(),d=digit(); return a+b+c+d+c+b+a; }},
+    {w:7,  f:function(){ return digit()+digit()+digit()+'0000'; }},
+    {w:6,  f:function(){ var a=digit(); return digit()+digit()+digit()+rep(a,4); }},
+    {w:5,  f:function(){ return digit()+digit()+digit()+(rnd(2)?'19':'20')+String(rnd(2)?60+rnd(40):rnd(26)).padStart(2,'0'); }},
+    {w:4,  f:function(){ var s=['7','7','7','7']; var r=digit()+digit()+digit(); return r+s.join(''); }},
+    {w:3,  f:function(){ var a=digit(),b=digit(); return a+a+a+b+b+b+b; }},
+    {w:1.5,f:function(){ var a=digit(); return digit()+rep(a,6); }},
+    {w:0.3,f:function(){ return rep(digit(),7); }}
+  ];
+  function pickTempl(){
+    var tot = 0, i; for (i=0;i<TEMPL.length;i++) tot += TEMPL[i].w;
+    var x = Math.random()*tot; for (i=0;i<TEMPL.length;i++){ x -= TEMPL[i].w; if (x<=0) return TEMPL[i].f(); }
+    return TEMPL[0].f();
+  }
+  function generate(){
+    var SPECIAL = ['999','977','900','911','988','966'];
+    var code = Math.random()<0.15 ? SPECIAL[rnd(SPECIAL.length)] : CODES[rnd(CODES.length)];
+    var tail = '';
+    if (Math.random() < 0.45) tail = pickTempl();
+    else for (var i=0;i<7;i++) tail += digit();
+    return code + tail;
+  }
+
+  function runLen(s){ var best=1,cur=1; for (var i=1;i<s.length;i++){ cur = s[i]===s[i-1]?cur+1:1; if(cur>best)best=cur; } return best; }
+  function tailRun(s){ var c=s[s.length-1],n=0; for (var i=s.length-1;i>=0 && s[i]===c;i--) n++; return n; }
+  function stairs(s){ var best=1,up=1,dn=1; for (var i=1;i<s.length;i++){ var d=s.charCodeAt(i)-s.charCodeAt(i-1); up = d===1?up+1:1; dn = d===-1?dn+1:1; best=Math.max(best,up,dn);} return best; }
+  var WORD = {'0':'нули','1':'единицы','2':'двойки','3':'тройки','4':'четвёрки','5':'пятёрки','6':'шестёрки','7':'семёрки','8':'восьмёрки','9':'девятки'};
+
+  function score(n){
+    var code = n.slice(0,3), t = n.slice(3), last4 = t.slice(3), mult = 1, why = [];
+    function add(m, text){ mult *= m; why.push(text + ' ×' + m); }
+    var tr = tailRun(t);
+    if (tr >= 7) add(500, 'Монолит');
+    else if (tr === 6) add(120, 'Шесть ' + (WORD[t[6]]||'') + ' подряд');
+    else if (tr === 5) add(40, 'Пять в конце');
+    else if (tr === 4) add(15, 'Четыре ' + (WORD[t[6]]||'') + ' в конце');
+    else if (tr === 3) add(4, 'Три в конце');
+    else {
+      var rl = runLen(t); if (rl >= 4) add(5, rl + ' одинаковых подряд'); else if (rl === 3) add(2, 'Тройка');
+    }
+    if (tr < 4){
+      if (last4[0]===last4[1] && last4[2]===last4[3] && last4[0]!==last4[2]) add(3, 'Две пары');
+      if (last4.slice(0,2)===last4.slice(2) && last4[0]!==last4[1]) add(3, 'Повтор блока');
+    }
+    if (t === t.split('').reverse().join('') && tr < 7) add(8, 'Зеркальный');
+    var st = stairs(t); if (st >= 5) add(12, 'Лесенка из ' + st); else if (st === 4) add(4, 'Лесенка');
+    if (/000$/.test(t) && tr < 4) add(6, 'Круглый'); else if (/00$/.test(t) && tr < 3) add(2, 'Две нули в конце');
+    if (/(19[6-9]\d|20[0-2]\d)$/.test(t) && tr < 3) add(2, 'Как год рождения');
+    var sevens = (t.match(/7/g)||[]).length; if (sevens >= 4 && t[6] !== '7') add(3, 'Много семёрок');
+    var uniq = {}; t.split('').forEach(function(c){ uniq[c]=1; }); var u = Object.keys(uniq).length;
+    if (u <= 2 && tr < 7) add(6, 'Всего две цифры'); else if (u === 3) add(2, 'Всего три цифры');
+    if (code[0]===code[1] && code[1]===code[2]) add(3, 'Код ' + code);
+    else if (code === '911' || code === '900') add(2, 'Код ' + code);
+    var base = 600 + rnd(900);
+    var value = Math.round(base * mult / 10) * 10;
+    var r = value < 2000 ? 1 : value < 8000 ? 2 : value < 40000 ? 3 : value < 200000 ? 4 : value < 1500000 ? 5 : 6;
+    return {value: value, rarity: r, why: why};
+  }
+  var RN = ['', 'Обычный', 'Необычный', 'Редкий', 'Эпический', 'Легендарный', 'Мифический'];
+
+  function fmt(n){ return n.slice(0,3)+' '+n.slice(3,6)+'-'+n.slice(6,8)+'-'+n.slice(8); }
+  function rub(v){ return v.toLocaleString('ru-RU').replace(/,/g,' ') + ' ₽'; }
+  function numHtml(n){ return '<span>+</span><span class="f7">7</span><span> ' + fmt(n) + '</span>'; }
+
+  // ---------- интерфейс ----------
+  var $ = function(id){ return document.getElementById(id); };
+  var last = null;
+  function clock(){ var d=new Date(); $('clock').textContent = ('0'+d.getHours()).slice(-2)+':'+('0'+d.getMinutes()).slice(-2); }
+  clock(); setInterval(clock, 30000);
+
+  function renderBook(){
+    var el = $('book');
+    if (!book.length){ el.innerHTML = '<div class="empty">Пока пусто. Крути!</div>'; return; }
+    var top = book.slice().sort(function(a,b){ return b.v - a.v; }).slice(0, 15);
+    el.innerHTML = top.map(function(x){
+      return '<div class="item"><span>+<span class="f7">7</span> '+fmt(x.n)+'</span><span class="t'+x.r+'">'+RN[x.r]+' · '+rub(x.v)+'</span></div>';
+    }).join('');
+  }
+  function renderEnergy(){
+    $('energy').textContent = en.left;
+    if (spins > 0) $('spin').textContent = en.left > 0 ? 'Крутить · ⚡1' : 'Энергия закончилась';
+    $('spin').disabled = spins > 0 && en.left <= 0;
+    $('pay').style.display = spins > 0 && en.left <= 0 ? 'block' : 'none';
+    $('hint').textContent = en.left > 0 ? 'Каждый день 20 бесплатных круток.' : 'Новые 20 круток завтра. Заходи!';
+  }
+  function sms(html){ var s=$('sms'); s.innerHTML = html; s.classList.add('show'); clearTimeout(sms.t); sms.t = setTimeout(function(){ s.classList.remove('show'); }, 2600); }
+  function modal(html){ $('mtext').innerHTML = html; $('modal').classList.add('show'); }
+  $('mok').onclick = function(){ $('modal').classList.remove('show'); };
+  function haptic(t){ try { tg && tg.HapticFeedback && tg.HapticFeedback.notificationOccurred(t); } catch(e){} }
+
+  var busy = false;
+  $('spin').onclick = function(){
+    if (busy) return;
+    if (spins > 0 && en.left <= 0) return;
+    busy = true;
+    var first = spins === 0;
+    var n, s, guard = 0;
+    do { n = generate(); s = score(n); guard++; } while (first && s.rarity < 4 && guard < 5000);
+    if (!first){ en.left--; save('energy', en); }
+    spins++; save('spins', spins);
+    var numEl = $('num'); numEl.classList.add('spin');
+    $('rar').textContent = '...'; $('val').textContent = ''; $('why').textContent = '';
+    var ticks = 0;
+    var iv = setInterval(function(){
+      numEl.innerHTML = numHtml(generate());
+      if (++ticks >= 12){
+        clearInterval(iv);
+        numEl.classList.remove('spin');
+        numEl.innerHTML = numHtml(n);
+        $('rar').innerHTML = '<span class="r'+s.rarity+'">'+RN[s.rarity]+'</span>';
+        $('val').textContent = rub(s.value);
+        $('why').textContent = s.why.length ? s.why.join(' · ') : 'Обычный номер. Крути дальше!';
+        last = {n:n, v:s.value, r:s.rarity};
+        book.push(last); if (book.length > 300) book = book.sort(function(a,b){return b.v-a.v;}).slice(0,200);
+        save('book', book); renderBook(); renderEnergy();
+        $('after').style.display = 'grid';
+        if (s.rarity >= 4) { haptic('success'); sms('<b>SMS:</b> Вам выпал '+RN[s.rarity].toLowerCase()+' номер! Оценка '+rub(s.value)); }
+        track('spin', {n: spins, rarity: s.rarity, value: s.value, first: first});
+        busy = false;
+      }
+    }, 70);
+  };
+
+  $('share').onclick = function(){
+    if (!last) return;
+    var text = 'Мне выпал номер +' + FLIP + ' ' + fmt(last.n) + ' — ' + RN[last.r].toLowerCase() + ', ' + rub(last.v) + '. А тебе какой выпадет?';
+    var url = 'https://t.me/' + BOT + '?startapp=r' + device.slice(1, 13);
+    var link = 'https://t.me/share/url?url=' + encodeURIComponent(url) + '&text=' + encodeURIComponent(text);
+    track('share', {rarity: last.r});
+    if (tg && tg.openTelegramLink) tg.openTelegramLink(link); else window.open(link, '_blank');
+  };
+  $('real').onclick = function(){
+    track('want_real', {rarity: last && last.r});
+    modal('<p><b>Записали!</b></p><p>Скоро здесь можно будет подобрать похожий настоящий номер у оператора. Сообщим в боте.</p>');
+  };
+  $('pay').onclick = function(){
+    track('want_pay', {spins: spins});
+    modal('<p><b>Скоро!</b></p><p>Покупка круток появится в следующей версии. Пока возвращайся завтра за новыми 20.</p>');
+  };
+
+  renderBook(); renderEnergy();
+  if (spins > 0) { $('rar').textContent = 'ГОТОВ К ПРОКРУТУ'; $('why').textContent = ''; $('num').innerHTML = '<span>+</span><span class="f7">7</span><span> ??? ???-??-??</span>'; }
+  track('open', {spins: spins, day: today()});
+})();
+</script>
+</body>
+</html>
