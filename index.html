@@ -187,6 +187,7 @@
   function runLen(s){ var best=1,cur=1; for (var i=1;i<s.length;i++){ cur = s[i]===s[i-1]?cur+1:1; if(cur>best)best=cur; } return best; }
   function tailRun(s){ var c=s[s.length-1],n=0; for (var i=s.length-1;i>=0 && s[i]===c;i--) n++; return n; }
   function stairs(s){ var best=1,up=1,dn=1; for (var i=1;i<s.length;i++){ var d=s.charCodeAt(i)-s.charCodeAt(i-1); up = d===1?up+1:1; dn = d===-1?dn+1:1; best=Math.max(best,up,dn);} return best; }
+  var GEN = {'0':'нулей','1':'единиц','2':'двоек','3':'троек','4':'четвёрок','5':'пятёрок','6':'шестёрок','7':'семёрок','8':'восьмёрок','9':'девяток'};
   var WORD = {'0':'нули','1':'единицы','2':'двойки','3':'тройки','4':'четвёрки','5':'пятёрки','6':'шестёрки','7':'семёрки','8':'восьмёрки','9':'девятки'};
 
   function score(n){
@@ -194,8 +195,8 @@
     function add(m, text){ mult *= m; why.push(text + ' ×' + m); }
     var tr = tailRun(t);
     if (tr >= 7) add(500, 'Монолит');
-    else if (tr === 6) add(120, 'Шесть ' + (WORD[t[6]]||'') + ' подряд');
-    else if (tr === 5) add(40, 'Пять в конце');
+    else if (tr === 6) add(120, 'Шесть ' + (GEN[t[6]]||'') + ' в конце');
+    else if (tr === 5) add(40, 'Пять ' + (GEN[t[6]]||'') + ' в конце');
     else if (tr === 4) add(15, 'Четыре ' + (WORD[t[6]]||'') + ' в конце');
     else if (tr === 3) add(4, 'Три в конце');
     else {
@@ -207,7 +208,7 @@
     }
     if (t === t.split('').reverse().join('') && tr < 7) add(8, 'Зеркальный');
     var st = stairs(t); if (st >= 5) add(12, 'Лесенка из ' + st); else if (st === 4) add(4, 'Лесенка');
-    if (/000$/.test(t) && tr < 4) add(6, 'Круглый'); else if (/00$/.test(t) && tr < 3) add(2, 'Две нули в конце');
+    if (/000$/.test(t) && tr < 4) add(6, 'Круглый'); else if (/00$/.test(t) && tr < 3) add(2, 'Два нуля в конце');
     if (/(19[6-9]\d|20[0-2]\d)$/.test(t) && tr < 3) add(2, 'Как год рождения');
     var sevens = (t.match(/7/g)||[]).length; if (sevens >= 4 && t[6] !== '7') add(3, 'Много семёрок');
     var uniq = {}; t.split('').forEach(function(c){ uniq[c]=1; }); var u = Object.keys(uniq).length;
