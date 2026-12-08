@@ -71,6 +71,9 @@ h2{font-size:18px;margin:6px 0 10px}
 .sep{display:inline-block;width:.38em;text-align:center;color:#6f7b96;font-weight:700;line-height:1;height:1em}
 .val{margin-top:2.6cqw;font-size:max(16px,8cqw);font-weight:800;color:var(--gold2);min-height:8.6cqw;opacity:0;transform:translateY(6px);transition:.35s}
 .val.on{opacity:1;transform:none}
+#nysnow{position:absolute;inset:0;pointer-events:none;z-index:3}
+.nyb{display:inline-block;margin-left:6px;font-size:.8em;color:#bfe3ff;letter-spacing:0;text-transform:none}
+.ach{display:flex;align-items:center;gap:10px}.ach i{font-style:normal;font-size:26px}.ach b{display:block;color:var(--gold2)}
 .num.hint{--hc:#fff}.num.hint.h3{--hc:var(--r3)}.num.hint.h4{--hc:var(--r4)}.num.hint.h5{--hc:var(--r5)}.num.hint.h6{--hc:var(--r6)}
 .num.hint .l1{text-shadow:0 0 .35em var(--hc),0 0 .9em var(--hc);animation:hb .5s ease-in-out infinite alternate;transition:text-shadow .4s}
 @keyframes hb{from{filter:brightness(1)}to{filter:brightness(1.35)}}
@@ -449,7 +452,7 @@ function buildStatic(n){
   numEl.innerHTML=h+'</div>';
 }
 function buildReels(n,prev,r){
-  var ext=r>=6?1.7:r>=5?1.25:r>=4?.75:0;
+  var ext=r>=6?.9:r>=5?.7:r>=4?.4:0;
   var html='<div class="l1"><span class="pre">'+plus7()+'</span>';
   var idx=0;
   function reel(d,i){var len=14+i*3,s='',p=prev&&prev[i]?prev[i]:digit();s+='<u>'+p+'</u>';for(var k=1;k<len-1;k++)s+='<u>'+digit()+'</u>';s+='<u>'+d+'</u>';return '<span class="reel"><i data-len="'+len+'" style="transition-duration:'+(0.9+i*0.12+(i===9?ext:0))+'s'+(i===9&&ext?';transition-timing-function:cubic-bezier(.1,.75,.12,1)':'')+'">'+s+'</i></span>'}
@@ -565,9 +568,9 @@ var SND=(function(){
     set:function(k,v){vol[k]=v;save('vol2',vol);if(!ctx)return;
       if(k==='music'){mG.gain.value=v*.32;if(v>0)startMusic();else stopMusic()}else if(k==='sell')slG.gain.value=v*.7;else sG.gain.value=v*.7},
     spin:function(){if(!init())return;var t=ctx.currentTime;noise(t,.5,400,2400,.5);tone(sG,72,t,.12,'triangle',.12)},
- rise:function(r,dur){if(!ctx)return;var t=ctx.currentTime,o=ctx.createOscillator(),g=ctx.createGain(),pk=r>=5?.07:.05;o.type='triangle';
+ rise:function(r,dur){if(!ctx)return;var t=ctx.currentTime,o=ctx.createOscillator(),g=ctx.createGain(),pk=r>=5?.04:.03;o.type='triangle';
       o.frequency.setValueAtTime(f(48+r*2),t);o.frequency.exponentialRampToValueAtTime(f(60+r*3),t+dur);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(pk,t+dur*.9);g.gain.linearRampToValueAtTime(0,t+dur+.05);
-      o.connect(g);g.connect(sG);o.start(t);o.stop(t+dur+.1);noise(t,dur,300,3000,r>=5?.18:.12)},
+      o.connect(g);g.connect(sG);o.start(t);o.stop(t+dur+.1)},
     tick:function(i){if(!ctx)return;var t=ctx.currentTime;tone(sG,76+i,t,.06,'square',.035);noise(t,.04,3000,2000,.15)},
     sell:function(){if(!init())return;var t=ctx.currentTime;bell(88,t,.12,slG);bell(93,t+.08,.1,slG)},
     buy:function(){if(!init())return;var t=ctx.currentTime;[76,81,84,88].forEach(function(m,i){bell(m,t+i*.07,.12)})},
@@ -651,7 +654,7 @@ function countUp(el,to,ms){clearInterval(countUp.t);if(!ms||to<10||(window.match
     if(++k%2===0&&p<1)SND.tick(4+Math.round(e*8));if(p>=1)clearInterval(countUp.t)},40)}
 function showResult(x,anim){
   $('lbl').textContent='Тебе выпал';
-  var r=$('rar');r.textContent=RN[x.r];r.className='rar on c'+x.r;
+  var r=$('rar');r.textContent=RN[x.r];r.className='rar on c'+x.r;$('lbl').innerHTML='Тебе выпал'+(NY&&nyNum(x.n)?' <span class="nyb">🎄 новогодний номер</span>':'');
   var v=$('val');v.classList.add('on');countUp(v,x.v,!anim?0:x.r>=4?1100:x.r>=2?650:0);
   var why=x.why||[],prod=why.reduce(function(a,w){return a*w[1]},1),base=Math.round(x.v/prod);
   $('why').innerHTML='<div class="calc"><div><span>Базовая цена номера</span><b>'+cr(base)+'</b></div>'+
@@ -679,7 +682,7 @@ function doSpin(src,cs){
       numEl.classList.remove('hint','h3','h4','h5','h6');buildStatic(x.n);current=x;apply(r);showResult(x,true);SND.drop(x.r);
       if(x.r>=4){haptic('success');toast('<b class="c'+x.r+'">'+RN[x.r]+'!</b> '+plus7()+' '+fmtN(x.n)+' · '+cr(x.v))}
       track('spin',{n:st.spins,rarity:x.r,value:x.v,first:!!r.first,src:cs||src,online:ONLINE});
-      busy=false;renderTop();socAt=0;
+      busy=false;renderTop();socAt=0;achCheck(x);
     },dur+80);
   }).catch(function(e){
     numEl.classList.remove('wait');busy=false;
@@ -1041,9 +1044,31 @@ function go(v){
 }
 $('tabs').onclick=function(e){var b=e.target.closest('button');if(b)go(b.dataset.v)};
 
+/* ---------- новогодний сезон до 10.01: снег на экране телефона и метка «новогодний номер» (только оформление) ---------- */
+var NY=(function(){var d=new Date(),m=d.getMonth()+1,day=d.getDate();return (m===12&&day>=1)||(m===1&&day<=10)})();
+function nyNum(n){var x=String(n||'').replace(/\D/g,'');return /3112|0101|2026|2027|1231/.test(x)}
+if(NY&&!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches))(function(){
+  var sc=$('screen');if(!sc)return;var c=document.createElement('canvas');c.id='nysnow';sc.appendChild(c);var x=c.getContext('2d'),W,H,F=[];
+  function rs(){W=c.width=sc.clientWidth;H=c.height=sc.clientHeight}rs();addEventListener('resize',rs);
+  for(var i=0;i<34;i++)F.push({x:Math.random()*W,y:Math.random()*H,r:Math.random()*1.6+.5,s:Math.random()*.4+.15,d:Math.random()*6});
+  (function f(){if(!document.hidden){x.clearRect(0,0,W,H);x.fillStyle='rgba(255,255,255,.5)';F.forEach(function(p){p.y+=p.s;p.x+=Math.sin((p.y+p.d*50)/50)*.25;if(p.y>H){p.y=-3;p.x=Math.random()*W}x.beginPath();x.arc(p.x,p.y,p.r,0,7);x.fill()})}requestAnimationFrame(f)})()})();
+/* ---------- достижения (приём Steam/Xbox): маленький праздник за вехи, хранится на устройстве ---------- */
+var ACH=load('ach',{});
+var ACHS=[['s10','🔟','10 круток',function(x){return st.spins>=10}],['s50','🎰','50 круток',function(){return st.spins>=50}],['s100','💯','100 круток',function(){return st.spins>=100}],
+  ['r4','💜','Первый Эпический',function(x){return x&&x.r>=4}],['r5','👑','Первый Легендарный',function(x){return x&&x.r>=5}],['r6','💎','Первый Мифический',function(x){return x&&x.r>=6}],
+  ['ny','🎄','Новогодний номер',function(x){return NY&&x&&nyNum(x.n)}]];
+function achCheck(x){var got=ACHS.filter(function(a){return !ACH[a[0]]&&a[3](x)});if(!got.length)return;
+  got.forEach(function(a){ACH[a[0]]=Date.now()});save('ach',ACH);var a=got[got.length-1];
+  setTimeout(function(){SND.claim();haptic('success');toast('<div class="ach"><i>'+a[1]+'</i><div><small>Достижение</small><b>'+a[2]+'</b></div></div>');track('ach',{id:a[0]})},x&&x.r>=4?2700:900)}
+/* ---------- иконка на рабочий стол (Bot API 8.0), один раз, с третьего дня игры ---------- */
+function homeAsk(){try{var days=load('days',[]),t=today();if(days.indexOf(t)<0){days.push(t);if(days.length>10)days.shift();save('days',days)}
+  if(days.length<3||load('hs_asked',0)||!tg||!tg.isVersionAtLeast||!tg.isVersionAtLeast('8.0'))return;
+  tg.checkHomeScreenStatus(function(stt){if(stt!=='missed')return;save('hs_asked',1);
+    setTimeout(function(){modal('<p><b>Добавить «Золотые номера» на рабочий стол?</b></p><p>Иконка рядом с другими приложениями: открыть игру в одно касание и не терять ежедневный бонус.</p>','Добавить',function(){try{tg.addToHomeScreen()}catch(e){}track('home_add',{})})},4000)})}catch(e){}}
+
 /* ---------- старт ---------- */
 /* Telegram кеширует страницу: если на сайте новая сборка, перезагружаемся на неё (один раз) */
-var BUILD='2026-12-08a';
+var BUILD='2026-12-08b';
 fetch('version.txt?'+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.text():''}).then(function(v){v=(v||'').trim();
   if(v&&v!==BUILD&&location.search.indexOf('v='+v)<0)location.replace(location.pathname+'?v='+encodeURIComponent(v)+location.hash)}).catch(function(){});
 function refresh(){return call('state').then(function(r){apply(r);return r})}
@@ -1056,7 +1081,7 @@ refresh().then(function(r){
   if((r.state&&r.state.bonus||demoBonus)&&st.spins>0)toast('Ежедневный бонус: <b>+20 ⚡</b> и <b>+3 000</b> монет');
   if(!ONLINE)toast('Демо-режим: прогресс не сохраняется. Играй в Telegram: @'+BOT);
   track('open',{spins:st.spins,day:today(),online:ONLINE});
-  loadSocial().catch(function(){});
+  loadSocial().catch(function(){});homeAsk();
 }).catch(function(e){toast(errMsg(e));$('spin').innerHTML='Повторить';$('spin').disabled=false;$('spin').onclick=function(){location.reload()}});
 })();
 </script>
