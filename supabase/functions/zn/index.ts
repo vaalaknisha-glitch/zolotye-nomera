@@ -236,7 +236,7 @@ async function hook(req: Request) {
     const pl = t.split(' ')[1] || '';
     const fu = m.from || {};
     let isRef = false;
-    if (/^r[0-9a-f]{8}$/.test(pl) && fu.id) {
+    if ((/^r[0-9a-f]{8}$/.test(pl) || /^s_[a-z0-9]{1,12}$/.test(pl)) && fu.id) {
       const st = await rpc('zn_state', { p_tg: fu.id, p_name: String(fu.first_name || 'Игрок').slice(0, 20), p_username: fu.username || null, p_start: pl }).catch(() => null);
       isRef = !!(st && st.referred_by && !st.ref_bonus_done);
     }
